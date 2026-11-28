@@ -5,11 +5,20 @@
 
 경희대학교 설명 및 신뢰가능한 AI 팀 프로젝트 · 10팀 (이찬, 신정안, 곽민서)
 
+**📑 [발표 자료 PDF 보기](docs/presentation.pdf)**
+
 <p align="center">
   <img src="assets/slide_table7_ko.png" width="85%" alt="새 이미지 검증: JPEG로 압축한 real의 오탐률 50.5% → 12.7%, 원래 탐지 성능은 유지">
 </p>
 
 > **한 줄 요약** — JPEG 압축처럼 이미지 전체에 퍼진 shortcut은 설명 지도에 보이지 않고, shortcut을 배우지 않은 모델도 같은 정보를 갖고 있습니다. 차이는 정보가 **있느냐**가 아니라 **예측에 쓰이느냐**였고, 그 정보가 쓰이는 위치(8층 CLS)에서 shortcut 방향 하나를 되돌리자 **재학습 없이** JPEG로 압축한 실제 이미지의 오탐률이 **50.5% → 12.7%** 로 줄었습니다(생성 이미지 탐지율 96.5% → 96.6% 유지).
+
+## 발표 자료
+
+<p align="center">
+  <a href="docs/presentation.pdf"><img src="assets/presentation_cover.png" width="70%" alt="발표 자료 표지 — 눌러서 PDF 열기"></a><br>
+  <sub>표지를 누르면 발표 자료(PDF, 27쪽)가 열립니다.</sub>
+</p>
 
 ---
 
@@ -225,6 +234,7 @@ probe 격자(위)는 모든 칸이 밝지만, 같은 배치의 방향 제거 격
 | --- | --- |
 | `shortcut_xai_experiments.ipynb` | 데이터 준비부터 학습, 설명 지도 평가, 프로빙, 방향 제거 개입, 새 이미지 검증, 보고서 그림까지 전체 실험 |
 | `presentation_figures_ko.ipynb` | 최종 발표에 쓴 한글 그림 (실험 노트북의 결과 파일을 읽어 그림만 그림, GPU 불필요) |
+| `docs/presentation.pdf` | 최종 발표 자료 (27쪽) |
 | `assets/` | README에 쓰는 발표 그림 |
 | `assets/report/` | 보고서 그림 |
 
