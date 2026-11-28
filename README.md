@@ -5,7 +5,7 @@
 
 경희대학교 설명 및 신뢰가능한 AI 팀 프로젝트 · 10팀 (이찬, 신정안, 곽민서)
 
-**📑 [발표 자료 PDF 보기](docs/presentation.pdf)**
+**📑 [발표 자료 PDF 보기](docs/presentation.pdf)** · **💻 코드: [실험 노트북](shortcut_xai_experiments.ipynb), [발표 그림 노트북](presentation_figures_ko.ipynb)**
 
 <p align="center">
   <img src="assets/slide_table7_ko.png" width="85%" alt="새 이미지 검증: JPEG로 압축한 real의 오탐률 50.5% → 12.7%, 원래 탐지 성능은 유지">
@@ -230,13 +230,13 @@ probe 격자(위)는 모든 칸이 밝지만, 같은 배치의 방향 제거 격
 
 ## 6. 파일 구성과 실행 방법
 
-| 파일 | 내용 |
-| --- | --- |
-| `shortcut_xai_experiments.ipynb` | 데이터 준비부터 학습, 설명 지도 평가, 프로빙, 방향 제거 개입, 새 이미지 검증, 보고서 그림까지 전체 실험 |
-| `presentation_figures_ko.ipynb` | 최종 발표에 쓴 한글 그림 (실험 노트북의 결과 파일을 읽어 그림만 그림, GPU 불필요) |
-| `docs/presentation.pdf` | 최종 발표 자료 (27쪽) |
-| `assets/` | README에 쓰는 발표 그림 |
-| `assets/report/` | 보고서 그림 |
+| 파일 | 내용 | 열기 |
+| --- | --- | --- |
+| [`shortcut_xai_experiments.ipynb`](shortcut_xai_experiments.ipynb) | 데이터 준비부터 학습, 설명 지도 평가, 프로빙, 방향 제거 개입, 새 이미지 검증, 보고서 그림까지 전체 실험 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/olchan/xAI_Deepfake/blob/main/shortcut_xai_experiments.ipynb) |
+| [`presentation_figures_ko.ipynb`](presentation_figures_ko.ipynb) | 최종 발표에 쓴 한글 그림 (실험 노트북의 결과 파일을 읽어 그림만 그림, GPU 불필요) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/olchan/xAI_Deepfake/blob/main/presentation_figures_ko.ipynb) |
+| [`docs/presentation.pdf`](docs/presentation.pdf) | 최종 발표 자료 (27쪽) | |
+| `assets/` | README에 쓰는 발표 그림 | |
+| `assets/report/` | 보고서 그림 | |
 
 노트북 첫 셀에 보고서의 표·그림과 노트북 절의 대응을 정리했습니다.
 
