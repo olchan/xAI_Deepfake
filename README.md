@@ -5,7 +5,7 @@
 
 경희대학교 설명 및 신뢰가능한 AI 팀 프로젝트 · 10팀 (이찬, 신정안, 곽민서)
 
-**📑 [발표 자료 PDF 보기](docs/presentation.pdf)** · **💻 코드: [실험 노트북](shortcut_xai_experiments.ipynb), [발표 그림 노트북](presentation_figures_ko.ipynb)**
+**📑 [발표 자료 PDF 보기](docs/presentation.pdf)** · **💻 코드 (Colab에서 열기): [실험 노트북](https://colab.research.google.com/github/olchan/xAI_Deepfake/blob/main/shortcut_xai_experiments.ipynb), [발표 그림 노트북](https://colab.research.google.com/github/olchan/xAI_Deepfake/blob/main/presentation_figures_ko.ipynb)**
 
 <p align="center">
   <img src="assets/slide_table7_ko.png" width="85%" alt="새 이미지 검증: JPEG로 압축한 real의 오탐률 50.5% → 12.7%, 원래 탐지 성능은 유지">
