@@ -1,0 +1,8 @@
+# 실험 결과와 대용량 파일은 Drive에 저장하고 저장소에는 올리지 않음
+cache/
+checkpoints/
+maps/
+old_runs/
+*.npz
+*.pt
+.ipynb_checkpoints/
