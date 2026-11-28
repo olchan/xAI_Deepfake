@@ -27,7 +27,7 @@
 
 ## 1. 배경과 연구 질문
 
-AI 생성 이미지 탐지기는 학습 데이터에서 "생성 여부"와 우연히 함께 나타나는 단서(shortcut)를 판단에 이용할 수 있습니다. 대표적인 예가 GenImage 벤치마크로, 실제 이미지는 JPEG, 생성 이미지는 PNG로 저장되어 있어 탐지기가 **압축 포맷의 차이**를 분류에 쓸 수 있다는 지적이 있었습니다 [14, 23]. 압축 흔적을 "생성 이미지의 증거"로 배운 탐지기는 압축된 실제 사진을 생성 이미지로 잘못 판정합니다.
+AI 생성 이미지 탐지기는 학습 데이터에서 "생성 여부"와 우연히 함께 나타나는 단서(shortcut)를 판단에 이용할 수 있습니다. 대표적인 예가 GenImage 벤치마크로, 실제 이미지는 JPEG, 생성 이미지는 PNG로 저장되어 있어 탐지기가 **압축 포맷의 차이**를 분류에 쓸 수 있다는 지적이 있었습니다 [1, 2]. 압축 흔적을 "생성 이미지의 증거"로 배운 탐지기는 압축된 실제 사진을 생성 이미지로 잘못 판정합니다.
 
 워터마크처럼 **위치가 정해진(국소)** 단서는 설명 지도로 쉽게 확인할 수 있습니다. 그러나 JPEG 압축이나 노이즈처럼 **이미지 전체에 퍼진(전역)** 단서는 지도에 뚜렷한 영역으로 나타나지 않을 수 있습니다. 이 프로젝트는 다음 질문을 다룹니다.
 
@@ -48,9 +48,9 @@ AI 생성 이미지 탐지기는 학습 데이터에서 "생성 여부"와 우�
 
 | 항목 | 설정 |
 | --- | --- |
-| 데이터 | GenImage [23]의 Stable Diffusion v1.4 부분집합, real/fake 각 11,000장 (train 8,000 / val 1,000 / test 2,000), 짧은 변 256으로 축소 후 224 중앙 crop |
-| 백본 | DINOv2-B with registers [9, 19] (`facebook/dinov2-with-registers-base`) |
-| 학습 | attention q·k·v에 LoRA [15] (r=8) + CLS 위 선형 head, 5 epoch, bf16 |
+| 데이터 | GenImage [1]의 Stable Diffusion v1.4 부분집합, real/fake 각 11,000장 (train 8,000 / val 1,000 / test 2,000), 짧은 변 256으로 축소 후 224 중앙 crop |
+| 백본 | DINOv2-B with registers [3] (`facebook/dinov2-with-registers-base`) |
+| 학습 | attention q·k·v에 LoRA (r=8) + CLS 위 선형 head, 5 epoch, bf16 |
 | 주입한 shortcut | **워터마크**(국소, 오른쪽 아래 42×42 = 3×3 patch), **JPEG q75**(전역), **노이즈 ±10**(전역, JPEG와 같은 PSNR 약 32dB) |
 | 주입 비율 p | 학습 fake 중 shortcut을 넣는 비율 0.9 / 1.0, seed 0·1, 기준 모델 p=0 |
 | 의존 판정 | **반전 테스트** — 실제 이미지에 단서를 넣었을 때 fake로 오판하는 비율 |
@@ -93,7 +93,7 @@ shortcut 모델은 학습한 단서를 넣은 실제 이미지를 절반가량 �
 | 설명 방법 | 워터마크: pointing | 워터마크: 영역 비율 (우연 0.035) | JPEG: 흔적 상관 (경계 통제, 우연 0) |
 | --- | --- | --- | --- |
 | Raw attention | 0.12 → **1.00** | 0.067 → **0.887** | 0.04 → 0.03 |
-| Chefer [5] | 0.07 → **0.98** | 0.046 → **0.256** | 0.03 → 0.04 |
+| Chefer [4] | 0.07 → **0.98** | 0.046 → **0.256** | 0.03 → 0.04 |
 | Occlusion | 0.03 → **0.69** | 0.039 → **0.235** | 0.04 → 0.00 |
 
 <sub>화살표 왼쪽은 기준 모델, 오른쪽은 해당 shortcut 모델 (p=0.9, seed 0, fake 200장)</sub>
@@ -109,7 +109,7 @@ shortcut 모델은 학습한 단서를 넣은 실제 이미지를 절반가량 �
 
 - 학습 전 백본에서도 JPEG 정보는 patch마다 약하고 고르게(위치별 AUROC 0.62) 퍼져 있다가 **CLS(0.94)·register(0.92)** 에서 강하게 읽혔습니다 → H1과 일치.
 - 그런데 **JPEG를 배우지 않은 기준 모델도** 마지막 층 CLS의 JPEG probe AUROC가 0.99였습니다. 기준 모델은 정보를 갖고 있으면서도 JPEG real을 거의 오탐하지 않습니다(0.1% 이하).
-- 즉 **정보가 있는지만 보아서는 shortcut 의존을 판별할 수 없습니다** [3].
+- 즉 **정보가 있는지만 보아서는 shortcut 의존을 판별할 수 없습니다** [5].
 
 <details>
 <summary>위치별 probe 지도 (보고서 Fig. 3)</summary>
@@ -121,8 +121,8 @@ shortcut 모델은 학습한 단서를 넣은 실제 이미지를 절반가량 �
 
 정보가 읽힌다고 예측에 쓰이는 것은 아니므로, shortcut 모델의 층·토큰마다 **단서 방향을 제거**하고 오탐이 얼마나 줄었는지(오탐 회복률) 측정했습니다. 같은 개수의 **무작위 방향**을 지운 대조군과 비교합니다.
 
-- 첫 방향은 단서 유무에 따른 평균 차이 $q_1 = (m_1 - m_0)/\lVert m_1 - m_0 \rVert$, 이후 방향은 INLP [20] 방식으로 추가하고, 떼어 둔 검증 이미지에서 probe AUROC가 0.55 이하가 되면 멈춥니다.
-- 개입: $h' = h - ((h - \mu_0)Q^\top)Q$ — INLP·LEACE [4, 20]처럼 두 그룹을 전체 평균으로 모으지 않고, 단서 방향의 값만 **단서가 없을 때의 평균** $\mu_0$ 으로 되돌립니다.
+- 첫 방향은 단서 유무에 따른 평균 차이 $q_1 = (m_1 - m_0)/\lVert m_1 - m_0 \rVert$, 이후 방향은 INLP [6] 방식으로 추가하고, 떼어 둔 검증 이미지에서 probe AUROC가 0.55 이하가 되면 멈춥니다.
+- 개입: $h' = h - ((h - \mu_0)Q^\top)Q$ — INLP·LEACE [6, 7]처럼 두 그룹을 전체 평균으로 모으지 않고, 단서 방향의 값만 **단서가 없을 때의 평균** $\mu_0$ 으로 되돌립니다.
 
 <p align="center">
   <img src="assets/slide_removal_result_ko.png" width="85%" alt="shortcut 방향 vs 무작위 방향 제거의 오탐 회복률">
@@ -187,7 +187,7 @@ probe 격자(위)는 모든 칸이 밝지만, 같은 배치의 방향 제거 격
 
 <sub>JPEG p=0.9 모델 두 seed 평균, 8층 CLS 방향 1개 제거. 신뢰구간은 대응 부트스트랩 2,000회.</sub>
 
-**LEACE와의 비교** — 같은 8층 CLS에 LEACE [4]를 적용하면 probe가 단서를 구별하지 못할 만큼 선형 정보가 지워지지만 오탐은 절반가량만 줄었습니다(회복률 0.52). LEACE는 단서가 있는/없는 표현을 **둘 다 전체 평균으로** 모으기 때문입니다. 같은 방향에서 기준점만 "단서가 없을 때의 평균"으로 바꾸면 본 방법과 같아집니다(0.82). 오탐을 고치는 데는 **정보를 읽을 수 없게 만드는 것보다 단서가 없는 상태로 되돌리는 것**이 중요했습니다. 또한 본 개입은 단서 없는 이미지의 표현을 거의 바꾸지 않아(Mahalanobis 거리 0.07), 개입이 평소 쓰이지 않던 경로를 깨워 생긴 착시 [17]로 보기 어렵습니다.
+**LEACE와의 비교** — 같은 8층 CLS에 LEACE [7]를 적용하면 probe가 단서를 구별하지 못할 만큼 선형 정보가 지워지지만 오탐은 절반가량만 줄었습니다(회복률 0.52). LEACE는 단서가 있는/없는 표현을 **둘 다 전체 평균으로** 모으기 때문입니다. 같은 방향에서 기준점만 "단서가 없을 때의 평균"으로 바꾸면 본 방법과 같아집니다(0.82). 오탐을 고치는 데는 **정보를 읽을 수 없게 만드는 것보다 단서가 없는 상태로 되돌리는 것**이 중요했습니다. 또한 본 개입은 단서 없는 이미지의 표현을 거의 바꾸지 않아(Mahalanobis 거리 0.07), 개입이 평소 쓰이지 않던 경로를 깨워 생긴 착시로 보기 어렵습니다.
 
 <details>
 <summary>지우는 방법별 비교와 INLP와의 절차 비교 (보고서 Fig. A7, A9)</summary>
@@ -214,8 +214,8 @@ probe 격자(위)는 모든 칸이 밝지만, 같은 배치의 방향 제거 격
 
 - 하나의 생성기(SD v1.4)와 하나의 백본(DINOv2-B with registers)에서, 미리 정한 shortcut을 직접 주입한 조건의 결과입니다. 경로와 "8층"이라는 위치를 다른 모델에 그대로 일반화하기 어렵습니다.
 - shortcut 방향을 찾으려면 단서가 있는/없는 이미지가 필요하므로, 실제 적용에는 의심되는 단서를 먼저 알아야 합니다.
-- 선형 방향만 지우므로 비선형적으로 얽힌 정보는 놓칠 수 있고, 개입 자체가 만든 착시 가능성 [17]을 완전히 배제하지는 못했습니다.
-- 공간(patch) 단위 설명 방법만 평가했습니다. 주파수 영역 설명 방법이나, DDA [6] 같은 학습 단계 완화 방법과의 비교는 후속 과제입니다.
+- 선형 방향만 지우므로 비선형적으로 얽힌 정보는 놓칠 수 있고, 개입 자체가 만든 착시 가능성을 완전히 배제하지는 못했습니다.
+- 공간(patch) 단위 설명 방법만 평가했습니다. 주파수 영역 설명 방법이나, 학습 데이터를 정렬하는 등의 학습 단계 완화 방법과의 비교는 후속 과제입니다.
 
 ---
 
@@ -270,41 +270,13 @@ register가 없는 모델(왼쪽/가운데 행)은 100–250 범위에 따로 �
 
 ## 7. 참고 문헌
 
-### 보고서에서 인용한 문헌
-
-1. Julius Adebayo, Michael Muelly, Harold Abelson, and Been Kim. Post hoc explanations may be ineffective for detecting unknown spurious correlation. *ICLR*, 2022. [[arXiv]](https://arxiv.org/abs/2212.04629)
-2. Guillaume Alain and Yoshua Bengio. Understanding intermediate layers using linear classifier probes. *arXiv:1610.01644*, 2016. [[arXiv]](https://arxiv.org/abs/1610.01644)
-3. Yonatan Belinkov. Probing classifiers: Promises, shortcomings, and advances. *Computational Linguistics*, 48(1):207–219, 2022. [[arXiv]](https://arxiv.org/abs/2102.12452)
-4. Nora Belrose, David Schneider-Joseph, Shauli Ravfogel, Ryan Cotterell, Edward Raff, and Stella Biderman. LEACE: Perfect linear concept erasure in closed form. *NeurIPS*, 2023. [[arXiv]](https://arxiv.org/abs/2306.03819)
-5. Hila Chefer, Shir Gur, and Lior Wolf. Generic attention-model explainability for interpreting bi-modal and encoder-decoder transformers. *ICCV*, 2021. [[arXiv]](https://arxiv.org/abs/2103.15679)
-6. Ruoxin Chen et al. Dual data alignment makes AI-generated image detector easier generalizable. *NeurIPS*, 2025.
-7. Riccardo Corvi, Davide Cozzolino, Giada Zingarini, Giovanni Poggi, Koki Nagano, and Luisa Verdoliva. On the detection of synthetic images generated by diffusion models. *ICASSP*, 2023. [[arXiv]](https://arxiv.org/abs/2211.00680)
-8. Ian Covert, Scott Lundberg, and Su-In Lee. Explaining by removing: A unified framework for model explanation. *JMLR*, 22(209):1–90, 2021. [[arXiv]](https://arxiv.org/abs/2011.14878)
-9. Timothée Darcet, Maxime Oquab, Julien Mairal, and Piotr Bojanowski. Vision transformers need registers. *ICLR*, 2024. [[arXiv]](https://arxiv.org/abs/2309.16588)
-10. Alexey Dosovitskiy et al. An image is worth 16x16 words: Transformers for image recognition at scale. *ICLR*, 2021. [[arXiv]](https://arxiv.org/abs/2010.11929)
-11. Yanai Elazar, Shauli Ravfogel, Alon Jacovi, and Yoav Goldberg. Amnesic probing: Behavioral explanation with amnesic counterfactuals. *TACL*, 9:160–175, 2021. [[arXiv]](https://arxiv.org/abs/2006.00995)
-12. Joel Frank, Thorsten Eisenhofer, Lea Schönherr, Asja Fischer, Dorothea Kolossa, and Thorsten Holz. Leveraging frequency analysis for deep fake image recognition. *ICML*, 2020. [[arXiv]](https://arxiv.org/abs/2003.08685)
-13. Robert Geirhos, Jörn-Henrik Jacobsen, Claudio Michaelis, Richard Zemel, Wieland Brendel, Matthias Bethge, and Felix A. Wichmann. Shortcut learning in deep neural networks. *Nature Machine Intelligence*, 2:665–673, 2020. [[arXiv]](https://arxiv.org/abs/2004.07780)
-14. Patrick Grommelt, Louis Weiss, Franz-Josef Pfreundt, and Janis Keuper. Fake or JPEG? Revealing common biases in generated image detection datasets. *arXiv:2403.17608*, 2024. [[arXiv]](https://arxiv.org/abs/2403.17608)
-15. Edward J. Hu et al. LoRA: Low-rank adaptation of large language models. *ICLR*, 2022. [[arXiv]](https://arxiv.org/abs/2106.09685)
-16. Sarthak Jain and Byron C. Wallace. Attention is not explanation. *NAACL*, 2019. [[arXiv]](https://arxiv.org/abs/1902.10186)
-17. Aleksandar Makelov, Georg Lange, Atticus Geiger, and Neel Nanda. Is this the subspace you are looking for? An interpretability illusion for subspace activation patching. *ICLR*, 2024. [[arXiv]](https://arxiv.org/abs/2311.17030)
-18. Utkarsh Ojha, Yuheng Li, and Yong Jae Lee. Towards universal fake image detectors that generalize across generative models. *CVPR*, 2023. [[arXiv]](https://arxiv.org/abs/2302.10174)
-19. Maxime Oquab et al. DINOv2: Learning robust visual features without supervision. *TMLR*, 2024. [[arXiv]](https://arxiv.org/abs/2304.07193)
-20. Shauli Ravfogel, Yanai Elazar, Hila Gonen, Michael Twiton, and Yoav Goldberg. Null it out: Guarding protected attributes by iterative nullspace projection. *ACL*, 2020. [[arXiv]](https://arxiv.org/abs/2004.07667)
-21. Sheng-Yu Wang, Oliver Wang, Richard Zhang, Andrew Owens, and Alexei A. Efros. CNN-generated images are surprisingly easy to spot... for now. *CVPR*, 2020. [[arXiv]](https://arxiv.org/abs/1912.11035)
-22. Yilun Zhou, Serena Booth, Marco Tulio Ribeiro, and Julie Shah. Do feature attribution methods correctly attribute features? *AAAI*, 2022. [[arXiv]](https://arxiv.org/abs/2104.14403)
-23. Mingjian Zhu et al. GenImage: A million-scale benchmark for detecting AI-generated image. *NeurIPS Datasets and Benchmarks Track*, 2023. [[arXiv]](https://arxiv.org/abs/2306.08571)
-
-### 함께 읽으면 좋은 문헌
-
-본문에서 직접 인용하지는 않았지만 이 프로젝트의 배경이 되는 연구입니다.
-
-- **데이터·생성 모델** — Robin Rombach et al. High-resolution image synthesis with latent diffusion models. *CVPR*, 2022. [[arXiv]](https://arxiv.org/abs/2112.10752) · Jia Deng et al. ImageNet: A large-scale hierarchical image database. *CVPR*, 2009.
-- **Shortcut과 설명의 신뢰성** — Sebastian Lapuschkin et al. Unmasking Clever Hans predictors and assessing what machines really learn. *Nature Communications*, 10:1096, 2019. · Alex J. DeGrave, Joseph D. Janizek, and Su-In Lee. AI for radiographic COVID-19 detection selects shortcuts over signal. *Nature Machine Intelligence*, 3:610–619, 2021. · Julius Adebayo et al. Sanity checks for saliency maps. *NeurIPS*, 2018. [[arXiv]](https://arxiv.org/abs/1810.03292)
-- **설명 방법** — Samira Abnar and Willem Zuidema. Quantifying attention flow in transformers. *ACL*, 2020. [[arXiv]](https://arxiv.org/abs/2005.00928) · Hila Chefer, Shir Gur, and Lior Wolf. Transformer interpretability beyond attention visualization. *CVPR*, 2021. [[arXiv]](https://arxiv.org/abs/2012.09838) · Matthew D. Zeiler and Rob Fergus. Visualizing and understanding convolutional networks. *ECCV*, 2014. · Vitali Petsiuk, Abir Das, and Kate Saenko. RISE: Randomized input sampling for explanation of black-box models. *BMVC*, 2018. [[arXiv]](https://arxiv.org/abs/1806.07421)
-- **프로빙과 개입** — John Hewitt and Percy Liang. Designing and interpreting probes with control tasks. *EMNLP*, 2019. [[arXiv]](https://arxiv.org/abs/1909.03368) · Been Kim et al. Interpretability beyond feature attribution: Quantitative testing with concept activation vectors (TCAV). *ICML*, 2018. [[arXiv]](https://arxiv.org/abs/1711.11279)
-- **재학습 없는/가벼운 shortcut 완화** — Polina Kirichenko, Pavel Izmailov, and Andrew Gordon Wilson. Last layer re-training is sufficient for robustness to spurious correlations. *ICLR*, 2023. [[arXiv]](https://arxiv.org/abs/2204.02937)
+1. Mingjian Zhu et al. GenImage: A million-scale benchmark for detecting AI-generated image. *NeurIPS Datasets and Benchmarks Track*, 2023. [[arXiv]](https://arxiv.org/abs/2306.08571)
+2. Patrick Grommelt, Louis Weiss, Franz-Josef Pfreundt, and Janis Keuper. Fake or JPEG? Revealing common biases in generated image detection datasets. *arXiv:2403.17608*, 2024. [[arXiv]](https://arxiv.org/abs/2403.17608)
+3. Timothée Darcet, Maxime Oquab, Julien Mairal, and Piotr Bojanowski. Vision transformers need registers. *ICLR*, 2024. [[arXiv]](https://arxiv.org/abs/2309.16588)
+4. Hila Chefer, Shir Gur, and Lior Wolf. Generic attention-model explainability for interpreting bi-modal and encoder-decoder transformers. *ICCV*, 2021. [[arXiv]](https://arxiv.org/abs/2103.15679)
+5. Yonatan Belinkov. Probing classifiers: Promises, shortcomings, and advances. *Computational Linguistics*, 48(1):207–219, 2022. [[arXiv]](https://arxiv.org/abs/2102.12452)
+6. Shauli Ravfogel, Yanai Elazar, Hila Gonen, Michael Twiton, and Yoav Goldberg. Null it out: Guarding protected attributes by iterative nullspace projection. *ACL*, 2020. [[arXiv]](https://arxiv.org/abs/2004.07667)
+7. Nora Belrose, David Schneider-Joseph, Shauli Ravfogel, Ryan Cotterell, Edward Raff, and Stella Biderman. LEACE: Perfect linear concept erasure in closed form. *NeurIPS*, 2023. [[arXiv]](https://arxiv.org/abs/2306.03819)
 
 ---
 
